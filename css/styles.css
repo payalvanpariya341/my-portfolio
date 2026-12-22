@@ -478,8 +478,10 @@ ul {
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(7, 4, 13, 0.94);
+  z-index: 99; 
+  background: var(--bg-void); 
   backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
   padding: 2rem 1.5rem;
   display: flex;
   flex-direction: column;
@@ -489,7 +491,6 @@ ul {
   transform: translateY(-12px);
   transition: opacity 0.3s ease, transform 0.35s var(--ease-out-expo), visibility 0.3s;
 }
-
 .mobile-drawer.is-open {
   opacity: 1;
   visibility: visible;
