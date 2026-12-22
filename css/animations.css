@@ -1,0 +1,231 @@
+/* ==========================================================================
+   Payal Vanpariya — Animations, Page Transitions & Cursor Glow
+   Lightweight GPU-composited motion with reduced-motion support
+   ========================================================================== */
+
+/* Smooth Page Transition Curtain */
+.page-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  background: radial-gradient(circle at center, #16092b 0%, #050209 75%);
+  display: grid;
+  place-items: center;
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.6s;
+}
+
+.page-transition.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.page-transition__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.page-transition__brand {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--violet-300);
+  text-shadow: 0 0 24px rgba(168, 85, 247, 0.7);
+}
+
+.page-transition__bar {
+  width: 140px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(168, 85, 247, 0.2);
+  overflow: hidden;
+}
+
+.page-transition__bar span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--violet-600), var(--fuchsia-400));
+  transform-origin: left;
+  animation: loaderSweep 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Glowing Cursor-Following Effects (Fine pointer desktop only) */
+.cursor-glow,
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  will-change: transform;
+}
+
+.cursor-glow {
+  width: 440px;
+  height: 440px;
+  margin: -220px 0 0 -220px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(168, 85, 247, 0.16) 0%,
+    rgba(124, 58, 237, 0.06) 40%,
+    transparent 70%
+  );
+}
+
+.cursor-ring {
+  z-index: 950;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(192, 132, 252, 0.55);
+  box-shadow: 0 0 14px rgba(168, 85, 247, 0.35);
+  transition:
+    width 0.2s ease,
+    height 0.2s ease,
+    margin 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.3s ease;
+}
+
+.cursor-ring.is-hovering {
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border-color: var(--fuchsia-400);
+  background: rgba(168, 85, 247, 0.08);
+}
+
+body.has-pointer .cursor-glow,
+body.has-pointer .cursor-ring {
+  opacity: 1;
+}
+
+/* Scroll-Triggered Reveal Animations */
+.reveal-up,
+.reveal-scale {
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--delay, 0s);
+}
+
+.reveal-up {
+  transform: translateY(28px);
+}
+
+.reveal-scale {
+  transform: scale(0.92);
+}
+
+.reveal-up.is-revealed,
+.reveal-scale.is-revealed {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Button Ripple Effect */
+.btn-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.32);
+  transform: scale(0);
+  animation: rippleWave 0.6s linear;
+  pointer-events: none;
+}
+
+/* Keyframes */
+@keyframes loaderSweep {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0.65;
+  }
+}
+
+@keyframes blinkCursor {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes floatGentle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes scrollWheel {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  80% {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+}
+
+@keyframes rippleWave {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+/* Respect User Accessibility & Reduced Motion Preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .reveal-up,
+  .reveal-scale {
+    opacity: 1;
+    transform: none;
+  }
+
+  .cursor-glow,
+  .cursor-ring,
+  .particles-canvas {
+    display: none;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .cursor-glow,
+  .cursor-ring {
+    display: none;
+  }
+}
